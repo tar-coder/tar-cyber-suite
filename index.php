@@ -1,3 +1,38 @@
+<?php
+// 1. Hash Generator Logic
+$hash_result = '';
+if (isset($_POST['gen_hash']) && !empty($_POST['hash_input'])) {
+    $text = $_POST['hash_input'];
+    $hash_result = "<b>MD5:</b> " . md5($text) . "<br>" .
+                   "<b>SHA-1:</b> " . sha1($text) . "<br>" .
+                   "<b>SHA-256:</b> " . hash('sha256', $text);
+}
+
+// 2. Base64 Encode / Decode Logic
+$b64_result = '';
+if (!empty($_POST['b64_input'])) {
+    $b64_text = $_POST['b64_input'];
+    if (isset($_POST['b64_encode'])) {
+        $b64_result = htmlspecialchars(base64_encode($b64_text));
+    } elseif (isset($_POST['b64_decode'])) {
+        $decoded = base64_decode($b64_text, true);
+        $b64_result = ($decoded !== false) ? htmlspecialchars($decoded) : "⚠️ မှားယွင်းနေသော Base64 Format ဖြစ်ပါသည်!";
+    }
+}
+
+// 3. Password Forge Logic
+$pass_result = '';
+if (isset($_POST['gen_pass'])) {
+    $len = intval($_POST['pass_len'] ?? 16);
+    $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
+    $pass = '';
+    $max = strlen($chars) - 1;
+    for ($i = 0; $i < $len; $i++) {
+        $pass .= $chars[random_int(0, $max)];
+    }
+    $pass_result = htmlspecialchars($pass);
+}
+?>
 <!DOCTYPE html>
 <html lang="my">
 <head>
@@ -70,7 +105,10 @@
         <input type="text" name="hash_input" placeholder="Hash ပြောင်းလိုသော စာသားရိုက်ထည့်ပါ..." required>
         <button type="submit" name="gen_hash">GENERATE HASHES</button>
     </form>
-    </div>
+    <?php if ($hash_result): ?>
+        <div class="output"><?php echo $hash_result; ?></div>
+    <?php endif; ?>
+</div>
 
 <!-- 2. BASE64 CIPHER -->
 <div class="card">
@@ -82,7 +120,10 @@
             <button type="submit" name="b64_decode">DECODE (ပြန်ဖော်ရန်)</button>
         </div>
     </form>
-    </div>
+    <?php if ($b64_result): ?>
+        <div class="output"><b>Result:</b> <?php echo $b64_result; ?></div>
+    <?php endif; ?>
+</div>
 
 <!-- 3. PASSWORD FORGE -->
 <div class="card">
@@ -95,18 +136,18 @@
         </select>
         <button type="submit" name="gen_pass">CREATE PASSWORD</button>
     </form>
-    </div>
+    <?php if ($pass_result): ?>
+        <div class="output"><b>Generated Password:</b> <?php echo $pass_result; ?></div>
+    <?php endif; ?>
+</div>
 
 <!-- 4. CLIENT RECON -->
 <div class="card">
     <h3>[04] DEVICE & BROWSER RECON</h3>
     <div class="output">
-        <b>User-Agent:</b>
-Warning: Undefined array key "HTTP_USER_AGENT" in /data/data/com.termux/files/home/tar-cyber-suite/index.php on line 130
-
-Deprecated: htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in /data/data/com.termux/files/home/tar-cyber-suite/index.php on line 130
-<br><br>
-        <b>Server Time:</b> 2026-12-04 13:15:34    </div>
+        <b>User-Agent:</b> <?php echo htmlspecialchars($_SERVER['HTTP_USER_AGENT'] ?? 'Unknown Device'); ?><br><br>
+        <b>Server Time:</b> <?php echo date('Y-m-d H:i:s'); ?>
+    </div>
 </div>
 
 <div class="footer">
